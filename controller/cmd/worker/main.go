@@ -45,6 +45,7 @@ import (
 	"github.com/dsx-ai-factory/nvke/controller/internal/controllers/controlplanenodescheduler"
 	"github.com/dsx-ai-factory/nvke/controller/internal/controllers/dbreconcile/dbwrapper"
 	"github.com/dsx-ai-factory/nvke/controller/internal/controllers/machineannotations"
+	"github.com/dsx-ai-factory/nvke/controller/internal/controllers/nodeaddress"
 	"github.com/dsx-ai-factory/nvke/controller/internal/controllers/nodeagentreadiness"
 	"github.com/dsx-ai-factory/nvke/controller/internal/controllers/nodepool"
 	"github.com/dsx-ai-factory/nvke/controller/internal/controllers/nodepoolnodescheduler"
@@ -283,6 +284,11 @@ func main() {
 			logger.Error("Failed to set up node provisioning monitor controller", "error", err)
 			os.Exit(1)
 		}
+	}
+
+	if err := nodeaddress.NewController(cfg, dbInstance, k8sControllerManager.GetClient()).SetupWithManager(k8sControllerManager); err != nil {
+		logger.Error("Failed to set up worker address controller", "error", err)
+		os.Exit(1)
 	}
 
 	if !cfg.NodeHealthCheckDisabled {
